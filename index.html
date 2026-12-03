@@ -1,0 +1,169 @@
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>24 días para Azul 💙</title>
+<style>
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  padding: 22px 14px 40px;
+  font-family: Georgia, serif;
+  color: #34516d;
+  background: linear-gradient(160deg, #f5fbff, #dceeff, #eef7ff);
+  text-align: center;
+  min-height: 100vh;
+}
+header { max-width: 500px; margin: 15px auto 25px; }
+h1 { font-size: 30px; color: #527da8; margin-bottom: 8px; }
+.subtitle { font-size: 15px; line-height: 1.6; }
+.decoration { font-size: 25px; margin: 15px; }
+.calendar {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+  max-width: 500px;
+  margin: auto;
+}
+.door {
+  min-height: 105px;
+  border: 1px solid #c4ddf4;
+  border-radius: 16px;
+  background: linear-gradient(145deg, #ffffff, #d9ecff);
+  box-shadow: 0 4px 10px #9bbbd833;
+  color: #527da8;
+  font-size: 27px;
+  font-weight: bold;
+  cursor: pointer;
+  transition: transform .2s;
+}
+.door:active { transform: scale(.94); }
+.door span {
+  display: block;
+  font-size: 11px;
+  font-weight: normal;
+  margin-top: 7px;
+}
+.door.opened { background: #c8e3fa; }
+.door.special { background: linear-gradient(145deg, #d5eaff, #a9d0f5); }
+footer { margin: 28px auto; font-size: 13px; color: #6484a4; }
+.modal {
+  display: none;
+  position: fixed;
+  inset: 0;
+  z-index: 5;
+  background: #29476599;
+  padding: 18px;
+  align-items: center;
+  justify-content: center;
+}
+.modal.show { display: flex; }
+.message {
+  width: 100%;
+  max-width: 370px;
+  padding: 28px 22px;
+  border-radius: 22px;
+  background: #f8fcff;
+  box-shadow: 0 10px 35px #18365355;
+}
+.message h2 { color: #527da8; }
+.message p { line-height: 1.8; white-space: pre-line; }
+.close {
+  border: 0;
+  background: #c5e1fa;
+  color: #34516d;
+  padding: 11px 25px;
+  border-radius: 20px;
+  font-size: 15px;
+  margin-top: 12px;
+  cursor: pointer;
+}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="decoration">❄️ 🩵 ❄️</div>
+  <h1>24 días para Azul</h1>
+  <p class="subtitle">
+    Un pequeño regalo para acompañarte cada día.<br>
+    Abre una ventanita y descubre tu sorpresa. 💌
+  </p>
+  <div class="decoration">☁️ 💙 ☁️</div>
+</header>
+
+<main class="calendar" id="calendar"></main>
+
+<footer>
+  Hecho con cariño, especialmente para ti. 💙<br>
+  Un día a la vez, una sorpresa a la vez.
+</footer>
+
+<div class="modal" id="modal" onclick="closeOutside(event)">
+  <div class="message">
+    <div style="font-size:32px">💌</div>
+    <h2 id="messageTitle"></h2>
+    <p id="messageText"></p>
+    <button class="close" onclick="closeModal()">Cerrar 💙</button>
+  </div>
+</div>
+
+<script>
+const surprises = [
+"Quería comenzar este calendario recordándote que eres una personita muy especial para mí. 💙",
+"Hoy te regalo un recordatorio: nunca dejes de perseguir tus sueños.",
+"Si pudiera enviarte algo ahora mismo, sería un abrazo lleno de tranquilidad.",
+"Me gusta conocer cada pequeño detalle de tu mundo.",
+"Espero que hoy tengas muchos motivos para sonreír.",
+"Aunque estemos lejos, me encanta compartir mis días contigo.",
+"Tu esfuerzo y dedicación son cosas que admiro mucho de ti.",
+"Hoy tienes una misión: regalarte un ratito de descanso.",
+"Gracias por permitirme conocer tu forma tan bonita de ser.",
+"Si este día se pone difícil, recuerda que no tienes que resolverlo todo de una vez.",
+"Me encanta que podamos compartir tantas cosas, incluso a la distancia.",
+"Te deseo un día tan bonito como los momentos que compartimos.",
+"Hoy te dedico una canción que me recuerde a ti. 🎵",
+"Quiero seguir aprendiendo cosas nuevas de ti, poquito a poquito.",
+"Estoy orgulloso de tus esfuerzos, incluso de los que nadie más ve.",
+"Que nunca te falten motivos para ilusionarte con el futuro.",
+"Un recordatorio: también mereces descansar y recibir cariño.",
+"Me alegra que nuestros caminos se hayan encontrado.",
+"Hoy quiero agradecerte por todas esas pequeñas conversaciones que alegran mis días.",
+"Falta poquito para terminar este calendario. ¡Espero que te esté gustando!",
+"Si pudiera guardar un momento bonito de nosotros, guardaría muchos.",
+"Que tus sueños sean grandes y que nunca dudes de lo capaz que eres.",
+"Ya casi llega la última sorpresa. Gracias por llegar hasta aquí.",
+"¡Llegaste al día 24! Mi regalo es seguir construyendo recuerdos contigo, con paciencia, respeto y mucho cariño. Feliz Navidad, Azul. 💙🎄"
+];
+
+const calendar = document.getElementById("calendar");
+
+surprises.forEach((message, index) => {
+  const day = index + 1;
+  const button = document.createElement("button");
+  button.className = "door" + (day === 24 ? " special" : "");
+  button.innerHTML = `${day}<span>${day === 24 ? "🎁 Sorpresa final" : "Toca para abrir ✨"}</span>`;
+  button.onclick = () => openDay(day, message, button);
+  calendar.appendChild(button);
+});
+
+function openDay(day, message, button) {
+  document.getElementById("messageTitle").textContent =
+    day === 24 ? "¡Feliz Navidad, Azul! 🎄" : "Día " + day + " 💙";
+  document.getElementById("messageText").textContent = message;
+  document.getElementById("modal").classList.add("show");
+  button.classList.add("opened");
+}
+
+function closeModal() {
+  document.getElementById("modal").classList.remove("show");
+}
+
+function closeOutside(event) {
+  if (event.target.id === "modal") closeModal();
+}
+</script>
+</body>
+</html>
